@@ -4,6 +4,7 @@
 import { useFormState, useFormStatus } from 'react-dom';
 import { authenticate } from '@/app/lib/actions';
 import styles from './login.module.css';
+import Link from 'next/link';
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -32,7 +33,14 @@ export default function LoginPage() {
                     </div>
                     <SubmitButton />
                     {errorMessage && <p className={styles.error}>{errorMessage}</p>}
+                    <div className={styles.forgotPassword}>
+                        <Link href="/forgot-password" className={styles.link}>Forgot Password?</Link>
+                    </div>
                 </form>
+                <div className={styles.linkContainer}>
+                    Don&apos;t have an account?
+                    <Link href="/register" className={styles.link}>Sign Up</Link>
+                </div>
             </div>
         </main>
     );

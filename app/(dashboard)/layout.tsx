@@ -9,7 +9,8 @@ import {
     Bike,
     CalendarDays,
     LogOut,
-    Users
+    Users,
+    User
 } from 'lucide-react';
 
 export default async function DashboardLayout({
@@ -31,6 +32,7 @@ export default async function DashboardLayout({
         { name: 'Ride Log', href: '/ride-log', icon: Map, roles: ['STUDENT'] },
         { name: 'Students', href: '/students', icon: Users, roles: ['ADMIN', 'COACH'] }, // Coach/Admin view students
         { name: 'Calendar', href: '/calendar', icon: CalendarDays, roles: ['ADMIN', 'COACH', 'STUDENT'] },
+        { name: 'Profile', href: '/profile', icon: User, roles: ['ADMIN', 'COACH', 'STUDENT'] },
     ];
 
     const filteredLinks = links.filter(link => link.roles.includes(role as string));
@@ -39,7 +41,10 @@ export default async function DashboardLayout({
         <div className={styles.container}>
             {/* Desktop Sidebar */}
             <aside className={styles.sidebar}>
-                <div className={styles.logo}>MTB Pro</div>
+                <div className={styles.logo}>
+                    <img src="/images/logo.png" alt="SCS Logo" className={styles.logoImage} />
+                    <span>MTB Pro</span>
+                </div>
                 <nav className={styles.nav}>
                     {filteredLinks.map((link) => {
                         const Icon = link.icon;
@@ -52,15 +57,19 @@ export default async function DashboardLayout({
                     })}
                 </nav>
 
-                <div className={styles.userSection}>
+                <Link href="/profile" className={styles.userSection}>
                     <div className={styles.avatar}>
-                        {session.user.name?.[0] || 'U'}
+                        {session.user.image ? (
+                            <img src={session.user.image} alt={session.user.name || 'User'} className={styles.avatarImage} />
+                        ) : (
+                            session.user.name?.[0] || 'U'
+                        )}
                     </div>
                     <div className={styles.userInfo}>
                         <span className={styles.userName}>{session.user.name}</span>
                         <span className={styles.userRole}>{role}</span>
                     </div>
-                </div>
+                </Link>
             </aside>
 
             {/* Main Content */}

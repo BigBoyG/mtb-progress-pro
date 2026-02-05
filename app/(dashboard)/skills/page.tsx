@@ -42,7 +42,12 @@ export default async function SkillsPage() {
     return (
         <div>
             <div className={styles.header}>
-                <h1 className={styles.title}>My Skills</h1>
+                <div className={styles.headerTop}>
+                    {session.user.image && (
+                        <img src={session.user.image} alt="" className={styles.headerAvatar} />
+                    )}
+                    <h1 className={styles.title}>{session.user.name}&apos;s Skills</h1>
+                </div>
                 <p className={styles.subtitle}>Track your progression on the trails.</p>
             </div>
 

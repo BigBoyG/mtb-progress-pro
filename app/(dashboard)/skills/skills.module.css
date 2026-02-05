@@ -2,6 +2,21 @@
     margin-bottom: 2rem;
 }
 
+.headerTop {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.headerAvatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primary);
+}
+
 .title {
     font-size: 2rem;
     font-weight: 800;
