@@ -1,0 +1,76 @@
+
+import { auth } from '@/auth';
+import { PrismaClient } from '@prisma/client';
+import { redirect } from 'next/navigation';
+import styles from './skills.module.css';
+
+const prisma = new PrismaClient();
+
+async function getMySkills(userId: string) {
+    // Get all skills first
+    const allSkills = await prisma.skill.findMany();
+
+    // Get user's progress
+    const userSkills = await prisma.userSkill.findMany({
+        where: { userId },
+        include: { skill: true }
+    });
+
+    // Merge them: Show user's level if exists, else 0
+    const skillsWithProgress = allSkills.map(skill => {
+        const userSkill = userSkills.find(us => us.skillId === skill.id);
+        return {
+            ...skill,
+            level: userSkill?.level || 0,
+            notes: userSkill?.notes || null
+        };
+    });
+
+    return skillsWithProgress;
+}
+
+export default async function SkillsPage() {
+    const session = await auth();
+
+    if (!session?.user) redirect('/');
+
+    const skills = await getMySkills(session.user.id!);
+
+    // Group by category
+    const categories = ['Foundational', 'Technical', 'Airtime'];
+
+    return (
+        <div>
+            <div className={styles.header}>
+                <h1 className={styles.title}>My Skills</h1>
+                <p className={styles.subtitle}>Track your progression on the trails.</p>
+            </div>
+
+            {categories.map(category => (
+                <div key={category} className={styles.section}>
+                    <h2 className={styles.categoryTitle}>{category}</h2>
+                    <div className={styles.grid}>
+                        {skills.filter(s => s.category === category).map(skill => (
+                            <div key={skill.id} className={styles.card}>
+                                <div className={styles.cardHeader}>
+                                    <span className={styles.skillTitle}>{skill.title}</span>
+                                    <span className={styles.skillLevel}>{skill.level}/10</span>
+                                </div>
+                                <div className={styles.progressBarContainer}>
+                                    <div
+                                        className={styles.progressBar}
+                                        style={{ width: `${skill.level * 10}%` }}
+                                    />
+                                </div>
+                                <p className={styles.metric}>{skill.metric}</p>
+                                {skill.notes && (
+                                    <div className={styles.notes}>Coach says: &quot;{skill.notes}&quot;</div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}

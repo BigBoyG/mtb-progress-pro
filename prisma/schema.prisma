@@ -1,0 +1,94 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String   // Hashed
+  name      String?
+  role      String   // "ADMIN", "COACH", "STUDENT"
+  image     String?
+
+  // Coach-Student Relation
+  coachId   String?
+  coach     User?    @relation("CoachStudents", fields: [coachId], references: [id])
+  students  User[]   @relation("CoachStudents")
+
+  // Data
+  skills      UserSkill[]
+  rideLogs    RideLog[]
+  events      EventAttendee[]
+  createdEvents Event[] @relation("CreatedEvents")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id          String      @id @default(uuid())
+  title       String
+  category    String      // "Foundational", "Technical", "Airtime"
+  metric      String      // "Stability through rough terrain"
+  userSkills  UserSkill[]
+}
+
+model UserSkill {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillId   String
+  skill     Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  
+  level     Int      @default(0) // 1-10
+  notes     String?  // Coach notes for this student's skill
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, skillId])
+}
+
+model RideLog {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  date        DateTime
+  duration    Int      // Minutes
+  trailName   String
+  feeling     String   // "Good", "Tired", "Stoked"
+  
+  createdAt   DateTime @default(now())
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  startTime   DateTime
+  endTime     DateTime
+  
+  createdById String
+  createdBy   User     @relation("CreatedEvents", fields: [createdById], references: [id])
+  
+  attendees   EventAttendee[]
+
+  createdAt   DateTime @default(now())
+}
+
+model EventAttendee {
+  id        String   @id @default(uuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  status    String   @default("PENDING") // "PENDING", "ATTENDING", "DECLINED"
+
+  @@unique([eventId, userId])
+}
