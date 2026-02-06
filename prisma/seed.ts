@@ -5,7 +5,38 @@ import bcrypt from 'bcryptjs'
 const prisma = new PrismaClient()
 
 async function main() {
-  // 1. Create Skills
+  // 0. Clear existing data
+  console.log('Clearing existing data...')
+  await prisma.userBadge.deleteMany({})
+  await prisma.badge.deleteMany({})
+  await prisma.eventAttendee.deleteMany({})
+  await prisma.event.deleteMany({})
+  await prisma.rideLog.deleteMany({})
+  await prisma.userSkill.deleteMany({})
+  await prisma.skill.deleteMany({})
+  await prisma.user.deleteMany({})
+
+  // 1. Create Badges
+  const badgesData = [
+    { name: 'Kickstand Up', description: 'Mastered the neutral body position basics.', icon: 'Bike', category: 'Foundational', tier: 'BRONZE', requirement: 3 },
+    { name: 'Trail Sentinel', description: 'Consistent balance and braking control.', icon: 'Shield', category: 'Foundational', tier: 'SILVER', requirement: 7 },
+    { name: 'Zen Master', description: 'Flow state achieved on foundational trails.', icon: 'Wind', category: 'Foundational', tier: 'GOLD', requirement: 10 },
+
+    { name: 'Roller Rider', description: 'Cleaning basic rollers and bumps.', icon: 'Mountain', category: 'Airtime', tier: 'BRONZE', requirement: 3 },
+    { name: 'Tabletop Flyer', description: 'Consistent wheels-off-ground time.', icon: 'Plane', category: 'Airtime', tier: 'SILVER', requirement: 7 },
+    { name: 'Gravity Defier', description: 'Conquering the big drops and gaps safely.', icon: 'Zap', category: 'Airtime', tier: 'GOLD', requirement: 10 },
+
+    { name: 'Root Wrangler', description: 'Smooth through small root sections.', icon: 'Trees', category: 'Technical', tier: 'BRONZE', requirement: 3 },
+    { name: 'Rock Star', description: 'Solid line choice through rock gardens.', icon: 'Gem', category: 'Technical', tier: 'SILVER', requirement: 7 },
+    { name: 'Tech Surgeon', description: 'Precision riding through the gnarliest trails.', icon: 'Activity', category: 'Technical', tier: 'GOLD', requirement: 10 },
+  ]
+
+  console.log('Seeding badges...')
+  for (const badge of badgesData) {
+    await prisma.badge.create({ data: badge })
+  }
+
+  // 2. Create Skills
   const skillsData = [
     // Foundational
     { title: 'Body Position', category: 'Foundational', metric: 'Stability through rough terrain' },
@@ -78,6 +109,8 @@ async function main() {
       name: 'Rider Rob',
       role: 'STUDENT',
       coachId: coach1.id,
+      age: 28,
+      bikeType: 'Enduro'
     },
   })
 
@@ -88,6 +121,8 @@ async function main() {
       name: 'Emma Trail',
       role: 'STUDENT',
       coachId: coach1.id,
+      age: 24,
+      bikeType: 'Hardtail'
     },
   })
 
@@ -98,6 +133,8 @@ async function main() {
       name: 'Lucas Downhill',
       role: 'STUDENT',
       coachId: coach2.id,
+      age: 32,
+      bikeType: 'DH'
     },
   })
 
@@ -108,6 +145,8 @@ async function main() {
       name: 'Mia Jumps',
       role: 'STUDENT',
       coachId: coach2.id,
+      age: 19,
+      bikeType: 'Full-Suspension'
     },
   })
 
@@ -118,10 +157,12 @@ async function main() {
       name: 'Noah Rocks',
       role: 'STUDENT',
       coachId: coach3.id,
+      age: 27,
+      bikeType: 'Enduro'
     },
   })
 
-  // Unassigned students (for admin to assign)
+  // Unassigned students
   await prisma.user.create({
     data: {
       email: 'olivia@mtbpro.com',
@@ -129,6 +170,8 @@ async function main() {
       name: 'Olivia Newbie',
       role: 'STUDENT',
       coachId: null,
+      age: 22,
+      bikeType: 'Hardtail'
     },
   })
 
@@ -139,6 +182,8 @@ async function main() {
       name: 'Liam Beginner',
       role: 'STUDENT',
       coachId: null,
+      age: 25,
+      bikeType: 'Hardtail'
     },
   })
 
@@ -149,6 +194,8 @@ async function main() {
       name: 'Sophia Starter',
       role: 'STUDENT',
       coachId: null,
+      age: 30,
+      bikeType: 'Full-Suspension'
     },
   })
 

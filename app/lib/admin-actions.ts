@@ -66,3 +66,47 @@ export async function getStudentsWithCoaches() {
         orderBy: { name: 'asc' },
     })
 }
+
+export async function getAdminStats() {
+    const [students, coaches] = await Promise.all([
+        prisma.user.count({ where: { role: 'STUDENT' } }),
+        prisma.user.count({ where: { role: 'COACH' } }),
+    ]);
+
+    return { students, coaches };
+}
+
+export async function getFundamentalsMeta() {
+    // Get all skills in 'Foundational' category
+    const foundationalSkills = await prisma.skill.findMany({
+        where: { category: 'Foundational' },
+        include: {
+            userSkills: true
+        }
+    });
+
+    const stats = foundationalSkills.map((skill: any) => {
+        const levels = skill.userSkills.map((us: any) => us.level);
+        const avg = levels.length > 0 ? levels.reduce((a: number, b: number) => a + b, 0) / levels.length : 0;
+        return {
+            title: skill.title,
+            average: parseFloat(avg.toFixed(1)),
+            count: levels.length
+        };
+    });
+
+    return stats;
+}
+
+export async function getUpcomingEvents() {
+    return prisma.event.findMany({
+        where: {
+            startTime: { gte: new Date() }
+        },
+        orderBy: { startTime: 'asc' },
+        take: 5,
+        include: {
+            createdBy: { select: { name: true } }
+        }
+    });
+}

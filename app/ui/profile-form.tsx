@@ -52,6 +52,34 @@ export default function ProfileForm({ user }: { user: any }) {
                 />
             </div>
 
+            <div className={styles.fieldGrid}>
+                <div className={styles.field}>
+                    <label htmlFor="age">Age</label>
+                    <input
+                        type="number"
+                        name="age"
+                        id="age"
+                        defaultValue={user.age || ''}
+                    />
+                </div>
+
+                <div className={styles.field}>
+                    <label htmlFor="bikeType">Bike Type</label>
+                    <select
+                        name="bikeType"
+                        id="bikeType"
+                        defaultValue={user.bikeType || ''}
+                    >
+                        <option value="">Select Bike...</option>
+                        <option value="Hardtail">Hardtail</option>
+                        <option value="Full-Suspension">Full-Suspension</option>
+                        <option value="Enduro">Enduro</option>
+                        <option value="DH">Downhill (DH)</option>
+                        <option value="E-Bike">E-Bike</option>
+                    </select>
+                </div>
+            </div>
+
             <div className={styles.field}>
                 <label htmlFor="password">New Password (Leave blank to keep current)</label>
                 <input

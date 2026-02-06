@@ -10,7 +10,8 @@ import {
     CalendarDays,
     LogOut,
     Users,
-    User
+    User,
+    UserPlus
 } from 'lucide-react';
 
 export default async function DashboardLayout({
@@ -31,6 +32,7 @@ export default async function DashboardLayout({
         { name: 'Skills', href: '/skills', icon: Bike, roles: ['STUDENT'] }, // Student view their skills
         { name: 'Ride Log', href: '/ride-log', icon: Map, roles: ['STUDENT'] },
         { name: 'Students', href: '/students', icon: Users, roles: ['ADMIN', 'COACH'] }, // Coach/Admin view students
+        { name: 'Assignments', href: '/admin/assignments', icon: UserPlus, roles: ['ADMIN'] }, // Admin view assignments
         { name: 'Calendar', href: '/calendar', icon: CalendarDays, roles: ['ADMIN', 'COACH', 'STUDENT'] },
         { name: 'Profile', href: '/profile', icon: User, roles: ['ADMIN', 'COACH', 'STUDENT'] },
     ];

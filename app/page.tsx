@@ -10,7 +10,9 @@ export default async function Page() {
 
   const role = session.user.role;
 
-  if (role === 'COACH' || role === 'ADMIN') {
+  if (role === 'ADMIN') {
+    redirect('/admin');
+  } else if (role === 'COACH') {
     redirect('/students'); // Coaches land on student list
   } else {
     redirect('/skills'); // Students land on their skills

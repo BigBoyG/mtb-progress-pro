@@ -1,47 +1,77 @@
-
-import { auth } from '@/auth';
-import { PrismaClient } from '@prisma/client';
-import { redirect } from 'next/navigation';
+import { getUserProfile } from '@/app/lib/user-actions';
 import ProfileForm from '@/app/ui/profile-form';
+import BadgeCollection from './badge-collection';
 import styles from './profile.module.css';
-
-const prisma = new PrismaClient();
+import { User, Award } from 'lucide-react';
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
 
 export default async function ProfilePage() {
     const session = await auth();
+    if (!session?.user) redirect('/login');
 
-    if (!session?.user) {
-        redirect('/login');
-    }
+    const user = await getUserProfile();
 
-    const user = await prisma.user.findUnique({
-        where: { id: session.user.id }
-    });
-
-    if (!user) {
-        redirect('/login');
-    }
+    if (!user) return <div>User not found</div>;
 
     return (
         <div className={styles.container}>
-            <div className={styles.header}>
-                <div className={styles.headerInfo}>
-                    {user.image ? (
-                        <img src={user.image} alt={user.name || 'User'} className={styles.largeAvatar} />
-                    ) : (
-                        <div className={styles.largeAvatarPlaceholder}>
-                            {user.name?.[0] || 'U'}
-                        </div>
-                    )}
-                    <div>
-                        <h1 className={styles.title}>Your Profile</h1>
-                        <p className={styles.subtitle}>Update your personal details and password.</p>
+            <header className={styles.header}>
+                <div className={styles.profileHero}>
+                    <div className={styles.avatar}>
+                        {user.name?.[0] || 'U'}
+                    </div>
+                    <div className={styles.heroInfo}>
+                        <h1>{user.name}</h1>
+                        <p className={styles.roleBadge}>{user.role}</p>
                     </div>
                 </div>
-            </div>
+            </header>
 
-            <div className={styles.section}>
-                <ProfileForm user={user} />
+            <div className={styles.grid}>
+                {/* Left Column: Info & Form */}
+                <div className={styles.leftCol}>
+                    <section className={styles.card}>
+                        <h2 className={styles.cardTitle}>
+                            <User size={20} className={styles.titleIcon} />
+                            Rider Info
+                        </h2>
+                        <div className={styles.infoGrid}>
+                            <div className={styles.infoItem}>
+                                <label>Age</label>
+                                <span>{user.age || 'Not set'}</span>
+                            </div>
+                            <div className={styles.infoItem}>
+                                <label>Bike Type</label>
+                                <span>{user.bikeType || 'Not set'}</span>
+                            </div>
+                            <div className={styles.infoItem}>
+                                <label>Coach</label>
+                                <span>{user.coach?.name || 'Unassigned'}</span>
+                            </div>
+                            <div className={styles.infoItem}>
+                                <label>Member Since</label>
+                                <span>{new Date(user.createdAt).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className={styles.card}>
+                        <h2 className={styles.cardTitle}>Edit Profile</h2>
+                        <ProfileForm user={user} />
+                    </section>
+                </div>
+
+                {/* Right Column: Badges */}
+                <div className={styles.rightCol}>
+                    <section className={styles.card}>
+                        <h2 className={styles.cardTitle}>
+                            <Award size={20} className={styles.titleIcon} />
+                            Badge Collection
+                        </h2>
+                        <BadgeCollection userBadges={user.badges} />
+                    </section>
+                </div>
             </div>
         </div>
     );

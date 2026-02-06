@@ -2,22 +2,21 @@
 'use server';
 
 import { auth } from '@/auth';
-import { PrismaClient } from '@prisma/client';
+import prisma from '@/app/lib/prisma';
 import { revalidatePath } from 'next/cache';
 import bcrypt from 'bcryptjs';
-
-const prisma = new PrismaClient();
 
 export async function updateProfile(prevState: any, formData: FormData) {
     const session = await auth();
 
-    if (!session?.user) {
+    if (!session?.user?.id) {
         return { message: 'Unauthorized' };
     }
 
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
-    const imageUrl = formData.get('imageUrl') as string;
+    const age = formData.get('age') ? parseInt(formData.get('age') as string) : null;
+    const bikeType = formData.get('bikeType') as string;
     const password = formData.get('password') as string;
 
     if (!name || !email) {
@@ -28,7 +27,8 @@ export async function updateProfile(prevState: any, formData: FormData) {
         const updateData: any = {
             name,
             email,
-            image: imageUrl || null,
+            age,
+            bikeType,
         };
 
         if (password && password.trim().length >= 6) {
@@ -48,4 +48,20 @@ export async function updateProfile(prevState: any, formData: FormData) {
         }
         return { message: 'Failed to update profile.' };
     }
+}
+
+export async function getUserProfile() {
+    const session = await auth();
+    if (!session?.user?.id) return null;
+
+    return prisma.user.findUnique({
+        where: { id: session.user.id },
+        include: {
+            badges: {
+                include: { badge: true },
+                orderBy: { awardedAt: 'desc' }
+            },
+            coach: { select: { name: true } }
+        }
+    });
 }
