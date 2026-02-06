@@ -33,7 +33,7 @@ async function main() {
   const password = await bcrypt.hash('password123', 10)
 
   // Admin
-  const admin = await prisma.user.create({
+  await prisma.user.create({
     data: {
       email: 'admin@mtbpro.com',
       password,
@@ -42,24 +42,113 @@ async function main() {
     },
   })
 
-  // Coach
-  const coach = await prisma.user.create({
+  // Coaches
+  const coach1 = await prisma.user.create({
     data: {
-      email: 'coach@mtbpro.com',
+      email: 'mike@mtbpro.com',
       password,
       name: 'Coach Mike',
       role: 'COACH',
     },
   })
 
-  // Student
-  const student = await prisma.user.create({
+  const coach2 = await prisma.user.create({
     data: {
-      email: 'student@mtbpro.com',
+      email: 'sarah@mtbpro.com',
+      password,
+      name: 'Coach Sarah',
+      role: 'COACH',
+    },
+  })
+
+  const coach3 = await prisma.user.create({
+    data: {
+      email: 'jake@mtbpro.com',
+      password,
+      name: 'Coach Jake',
+      role: 'COACH',
+    },
+  })
+
+  // Students - assigned to coaches
+  await prisma.user.create({
+    data: {
+      email: 'rob@mtbpro.com',
       password,
       name: 'Rider Rob',
       role: 'STUDENT',
-      coachId: coach.id,
+      coachId: coach1.id,
+    },
+  })
+
+  await prisma.user.create({
+    data: {
+      email: 'emma@mtbpro.com',
+      password,
+      name: 'Emma Trail',
+      role: 'STUDENT',
+      coachId: coach1.id,
+    },
+  })
+
+  await prisma.user.create({
+    data: {
+      email: 'lucas@mtbpro.com',
+      password,
+      name: 'Lucas Downhill',
+      role: 'STUDENT',
+      coachId: coach2.id,
+    },
+  })
+
+  await prisma.user.create({
+    data: {
+      email: 'mia@mtbpro.com',
+      password,
+      name: 'Mia Jumps',
+      role: 'STUDENT',
+      coachId: coach2.id,
+    },
+  })
+
+  await prisma.user.create({
+    data: {
+      email: 'noah@mtbpro.com',
+      password,
+      name: 'Noah Rocks',
+      role: 'STUDENT',
+      coachId: coach3.id,
+    },
+  })
+
+  // Unassigned students (for admin to assign)
+  await prisma.user.create({
+    data: {
+      email: 'olivia@mtbpro.com',
+      password,
+      name: 'Olivia Newbie',
+      role: 'STUDENT',
+      coachId: null,
+    },
+  })
+
+  await prisma.user.create({
+    data: {
+      email: 'liam@mtbpro.com',
+      password,
+      name: 'Liam Beginner',
+      role: 'STUDENT',
+      coachId: null,
+    },
+  })
+
+  await prisma.user.create({
+    data: {
+      email: 'sophia@mtbpro.com',
+      password,
+      name: 'Sophia Starter',
+      role: 'STUDENT',
+      coachId: null,
     },
   })
 
