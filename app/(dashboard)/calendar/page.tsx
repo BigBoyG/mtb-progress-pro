@@ -4,8 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import { redirect } from 'next/navigation';
 import { createEvent } from '@/app/lib/event-actions';
 import styles from './calendar.module.css';
-
-const prisma = new PrismaClient();
+import prisma from '@/app/lib/prisma';
 
 async function getEvents() {
     return await prisma.event.findMany({
@@ -56,7 +55,7 @@ export default async function CalendarPage() {
                     <div className={styles.formSection}>
                         <div className={styles.formCard}>
                             <h2 className={styles.cardTitle}>Create Event</h2>
-                            <form action={createEvent} className={styles.form}>
+                            <form action={async (formData) => { 'use server'; await createEvent(formData); }} className={styles.form}>
                                 <div className={styles.field}>
                                     <label>Event Title</label>
                                     <input type="text" name="title" required placeholder="Team Ride" />

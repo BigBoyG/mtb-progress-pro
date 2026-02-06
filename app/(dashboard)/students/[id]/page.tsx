@@ -4,8 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import { redirect, notFound } from 'next/navigation';
 import styles from './detail.module.css';
 import SkillEditor from '@/app/ui/skill-editor';
-
-const prisma = new PrismaClient();
+import prisma from '@/app/lib/prisma';
 
 async function getStudentData(studentId: string, coachId: string) {
     const student = await prisma.user.findUnique({

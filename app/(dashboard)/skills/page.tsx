@@ -3,8 +3,7 @@ import { auth } from '@/auth';
 import { PrismaClient } from '@prisma/client';
 import { redirect } from 'next/navigation';
 import styles from './skills.module.css';
-
-const prisma = new PrismaClient();
+import prisma from '@/app/lib/prisma';
 
 async function getMySkills(userId: string) {
     // Get all skills first

@@ -5,8 +5,7 @@ import { auth } from '@/auth';
 import { PrismaClient } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-
-const prisma = new PrismaClient();
+import prisma from '@/app/lib/prisma';
 
 const RideLogSchema = z.object({
     date: z.string(),

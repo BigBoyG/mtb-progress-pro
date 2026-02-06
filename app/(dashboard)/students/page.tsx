@@ -4,8 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import styles from './students.module.css';
-
-const prisma = new PrismaClient();
+import prisma from '@/app/lib/prisma';
 
 async function getStudents(coachId: string) {
     const students = await prisma.user.findMany({

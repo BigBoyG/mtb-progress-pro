@@ -4,8 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import { redirect } from 'next/navigation';
 import { createRideLog } from '@/app/lib/ride-actions';
 import styles from './ride-log.module.css';
-
-const prisma = new PrismaClient();
+import prisma from '@/app/lib/prisma';
 
 async function getMyLogs(userId: string) {
     return await prisma.rideLog.findMany({
@@ -28,7 +27,7 @@ export default async function RideLogPage() {
                 {/* Form Section */}
                 <div className={styles.formCard}>
                     <h2 className={styles.cardTitle}>Log a Ride</h2>
-                    <form action={createRideLog} className={styles.form}>
+                    <form action={async (formData) => { 'use server'; await createRideLog(formData); }} className={styles.form}>
                         <div className={styles.field}>
                             <label>Date</label>
                             <input type="date" name="date" required defaultValue={new Date().toISOString().split('T')[0]} />

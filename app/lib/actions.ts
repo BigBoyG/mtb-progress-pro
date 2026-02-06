@@ -6,8 +6,7 @@ import { AuthError } from 'next-auth';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { redirect } from 'next/navigation';
-
-const prisma = new PrismaClient();
+import prisma from '@/app/lib/prisma';
 
 export async function authenticate(
     prevState: string | undefined,
